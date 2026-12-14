@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lifted-gaussian-transport"
+version = "0.1.0"
+description = "Lifted Gaussian Transport: generative flows with closed-form velocity fields, from kernel embeddings and Gaussian optimal transport"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Luca Raffo" }, { name = "Leonardo V. Santoro" }, { name = "Victor M. Panaretos" }]
+keywords = ["generative modelling", "optimal transport", "kernel methods", "Wasserstein gradient flow", "Bures-Wasserstein"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.22"]
+
+[project.optional-dependencies]
+gpu = ["cupy-cuda12x"]
+latent = ["torch>=2.0"]
+examples = ["matplotlib", "torch>=2.0"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["lgt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+examples/data/
+.ruff_cache/
+.DS_Store
+figures/minimal.png
