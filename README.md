@@ -128,12 +128,13 @@ model.stop_                            # selected step; per-step statistics in m
 
 ## More examples
 
-[`examples/toy_2d.py`](examples/toy_2d.py): the default flow on three two-dimensional targets. Columns: data; samples
-at the selected step; samples at the end of the schedule; energy distance to held-out data and nn-ratio at every step
-(grey: stage boundaries; dotted: threshold 0.95). At the final step, approximately one third of the samples are
-classified as close copies.
+[`examples/toy_2d.py`](examples/toy_2d.py): the default flow on three two-dimensional targets. Columns: data; fresh
+noise moving through the fitted steps up to the step selected by early stopping (interpolated between steps for
+display); energy distance to held-out data and nn-ratio at every step of the schedule (grey: stage boundaries;
+dotted: threshold 0.95; dashed: the selected step). Past the selected step, the nn-ratio keeps falling as the flow
+starts to reproduce training points.
 
-<p align="center"><img src="figures/toy_2d.png" width="900" alt="LGT on three two-dimensional targets"></p>
+<p align="center"><img src="figures/toy_2d.gif" width="860" alt="LGT on three two-dimensional targets, animated"></p>
 
 ## Documentation
 
