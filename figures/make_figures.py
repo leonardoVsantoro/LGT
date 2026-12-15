@@ -20,10 +20,10 @@ STYLE = {"font.family": "serif", "mathtext.fontset": "cm", "font.size": 11, "sav
 
 
 def qmnist(samples, out, n=64):
-    """Uncurated samples of the paper's pixel-space runs (seed 0): ten digits and the digit 3."""
+    """Uncurated samples of the paper's runs on the ten digits (seed 0): in pixel space and on autoencoder codes."""
     z = np.load(samples)
-    panels = [("Ten digits: coarse-to-fine patch kernel", z["q10_patch"][:n]),
-              (r"Digit 3: $5\times5$ patch kernel", z["d3_patch"][:n])]
+    panels = [("Pixel space: coarse-to-fine patch kernel", z["q10_patch"][:n]),
+              ("Autoencoder codes: Gaussian kernel", z["q10_codes"][:n])]
     plt.rcParams.update(STYLE)
     fig, axes = plt.subplots(1, 2, figsize=(9.0, 4.8))
     k = int(np.sqrt(n))

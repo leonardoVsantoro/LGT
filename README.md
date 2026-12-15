@@ -73,23 +73,32 @@ A flow on autoencoder codes: `ae.decode(lgt.LGT().fit(ae.encode(images)).sample(
 
 ## Image generation
 
-[`examples/qmnist.py`](examples/qmnist.py) runs LGT on QMNIST digits in pixel space:
+[`examples/qmnist.py`](examples/qmnist.py) fits LGT to QMNIST digits:
 
 ```bash
-python examples/qmnist.py --device cuda --schedule coarse-to-fine        # ten digits
-python examples/qmnist.py --device cuda --schedule patches --digit 3     # the digit 3
+python examples/qmnist.py --device cuda --schedule coarse-to-fine     # pixel space
+python examples/qmnist.py --device cuda --schedule latent             # autoencoder codes
 ```
 
-The figure shows the first 64 samples, uncurated, of seed 0 of the paper's runs with these two schedules and their
-settings: the coarse-to-fine patch kernel (a Gaussian kernel on whole images, then 14 x 14, 10 x 10 and 7 x 7 patches)
-on 20,000 images of the ten digits, and 5 x 5 patches on 9,000 images of the digit 3. No neural network is involved.
-The paper selects the stopping step with the copy rule and the Fréchet distance in the features of a classifier
-(here steps 76 and 80 of 80); without such a score, the script keeps the last step that passes the copy rule.
-Fréchet distances and comparisons with neural networks are in the paper.
+The figure shows the first 64 samples, uncurated, of seed 0 of the paper's runs on 20,000 images of the ten digits:
+in pixel space with the coarse-to-fine patch kernel (a Gaussian kernel on whole images, then 14 x 14, 10 x 10 and
+7 x 7 patches), and on the codes of an autoencoder with a Gaussian kernel. The script implements the same two
+approaches; its autoencoder and its stopping rule differ from the paper's.
 
 <p align="center"><img src="figures/qmnist.png" width="900" alt="Uncurated LGT samples of QMNIST digits"></p>
 
-The script also implements `encoder` (the schedule above) and `latent` (a flow on autoencoder codes).
+Results of the paper on the ten digits, over five seeds, with wall-clock fitting times on one NVIDIA H100:
+
+| | Test FD | Precision | Recall | Close copies | Fit |
+|---|---|---|---|---|---|
+| LGT, pixel space | 8.5 ± 0.5 | 0.89 | 0.97 | 8.6% | 38 s |
+| LGT, autoencoder codes | 6.5 ± 1.0 | 0.93 | 0.96 | 6.9% | 25 s, of which 19 s for the autoencoder |
+| Real training images | 5.6 | 0.95 | 0.95 | | |
+
+FD is the Fréchet distance in the features of a LeNet classifier (lower is better); fresh samples from the data
+distribution give about 5% close copies. In the paper, flow-matching and diffusion U-Nets reach a test FD of about 6
+in pixel space, after 36 to 78 minutes of training on the same GPU. The script also implements the schedules
+`patches` and `encoder`.
 
 ## Tuning
 
