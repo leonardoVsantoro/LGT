@@ -129,7 +129,6 @@ classified as close copies.
 ## Documentation
 
 * [`docs/api.md`](docs/api.md): API reference, early stopping, custom kernels.
-* [`docs/theory.md`](docs/theory.md): the construction and the resulting algorithm.
 * [`examples/minimal.py`](examples/minimal.py): a minimal NumPy implementation (Gaussian kernel, Nyström features,
   ridge).
 

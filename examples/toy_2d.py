@@ -1,10 +1,10 @@
 """Two-dimensional distributions: the flow, early stopping with the copy rule, and diagnostics comparable across stages.
 
-For three targets, fits ``lgt.LGT`` with its default schedule (8 Gaussian stages, coarse to fine) and early stopping,
-scored by the energy distance. After every step, fit() pushes fresh noise through the flow and records two diagnostics
-that, unlike the transport objective, do not depend on the stage's kernel: the energy distance to held-out data
-(convergence) and the nn-ratio (copying: about 1 for new draws from the data, below 1 when samples sit on training
-points). The model keeps the steps up to the best-scoring step that passes the copy rule. The figure shows, for each
+For three targets, fits ``lgt.LGT()`` with its defaults: 8 Gaussian stages, coarse to fine, and early stopping at the
+last step that passes the copy rule. Two diagnostics that, unlike the transport objective, do not depend on the
+stage's kernel are shown after every step: the energy distance of fresh samples to held-out data (convergence) and the
+nn-ratio recorded by fit() (copying: about 1 for new draws from the data, below 1 when samples sit on training
+points). The figure shows, for each
 target, the data, new samples at the selected step and at the last step of the schedule, and the two diagnostics.
 Writes figures/toy_2d.png; a few minutes on a laptop.
 
@@ -50,13 +50,14 @@ if __name__ == "__main__":
     grid = fig.add_gridspec(len(TOYS), 4, width_ratios=[1, 1, 1, 1.75])
     for row, name in enumerate(TOYS):
         Y, Y_heldout = make_toy(name, 2000, seed=0), make_toy(name, 2000, seed=2)
-        model = lgt.LGT(score=lgt.energy_distance)              # recorded at every step; selects the step
+        model = lgt.LGT()
         steps = list(model.fit_iter(Y, heldout=Y_heldout))      # every fitted step; model.steps_ keeps the first stop_
         H, k = model.history_, model.stop_
         Z0 = model.source_.sample(2000, seed=1)
-        Z_sel, Z_end = model.transport(Z0), Z0
+        Z_sel, Z_end, energy = model.transport(Z0), Z0, []
         for step in steps:
             Z_end = step(Z_end)
+            energy.append(lgt.energy_distance(Z_end, Y_heldout))
 
         lim = np.abs(Y).max() * 1.2
         for col, (title, P, colour) in enumerate([
@@ -70,11 +71,11 @@ if __name__ == "__main__":
             if col == 0:
                 ax.set_ylabel(name, fontsize=10)
 
-        # Diagnostics after every step: energy distance of the probe to held-out data, and its nn-ratio against the
-        # threshold of the copy rule. Grey: stage boundaries; dashed: the selected step.
+        # Diagnostics after every step: energy distance of fresh samples to held-out data, and the nn-ratio against
+        # the threshold of the copy rule. Grey: stage boundaries; dashed: the selected step.
         ax = fig.add_subplot(grid[row, 3])
         x = np.arange(1, len(H) + 1)
-        ax.plot(x, [h["score"] for h in H], color=blue, lw=1.3)
+        ax.plot(x, energy, color=blue, lw=1.3)
         ax.set_yscale("log")
         ax.set_ylabel("energy distance to held-out", color=blue, fontsize=8)
         ax.set_xlabel("step", fontsize=8)
@@ -91,8 +92,8 @@ if __name__ == "__main__":
             a.tick_params(labelsize=7)
         if row == 0:
             ax.set_title("after every step (fresh noise)", fontsize=9)
-        print(f"{name}: selected step {k} of {len(H)}; energy distance to held-out {H[k - 1]['score']:.4f} "
-              f"(last step {H[-1]['score']:.4f}); nn-ratio {H[k - 1]['nn']:.2f} (last step {H[-1]['nn']:.2f}), "
+        print(f"{name}: selected step {k} of {len(H)}; energy distance to held-out {energy[k - 1]:.4f} "
+              f"(last step {energy[-1]:.4f}); nn-ratio {H[k - 1]['nn']:.2f} (last step {H[-1]['nn']:.2f}), "
               f"close copies {100 * H[k - 1]['close']:.0f}% (last step {100 * H[-1]['close']:.0f}%)", flush=True)
 
     out = os.path.join(HERE, "..", "figures", "toy_2d.png")
