@@ -50,12 +50,12 @@ def geometric(first, last, n):
 def sliced_wasserstein(X, Y, n_projections=200, n_quantiles=1000, seed=0):
     r"""Sliced 2-Wasserstein distance between the empirical laws of the rows of ``X`` and ``Y``.
 
-    .. math::  SW_2(P, Q) = \Big(\mathbb E_\theta\, W_2^2(\theta_\# P, \theta_\# Q)\Big)^{1/2},
+        SW_2(P, Q) = (E_θ W_2²(θ#P, θ#Q))^(1/2),
 
-    with :math:`\theta` uniform on the unit sphere, estimated with ``n_projections`` random directions. Each
-    one-dimensional distance compares the quantile functions of the projections at ``n_quantiles`` levels, so the two
-    samples may have different sizes. Positive even for two samples of the same law (it then measures sampling noise),
-    so it is best read against the value between two independent samples of the data.
+    with θ uniform on the unit sphere, estimated with ``n_projections`` random directions. Each one-dimensional distance
+    compares the quantile functions of the projections at ``n_quantiles`` levels, so the two samples may have different
+    sizes. Positive even for two samples of the same law (it then measures sampling noise), so it is best read against
+    the value between two independent samples of the data.
     """
     X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
     theta = np.random.default_rng(seed).standard_normal((X.shape[1], n_projections))
@@ -91,15 +91,15 @@ def energy_distance(X, Y, chunk=2000):
 class CopyStatistics:
     """How close samples are to the training points, compared with held-out data (the copy rule of the paper).
 
-    For a point, let :math:`d_1 \\le d_2` be its distances to its two nearest training points. Calibrated on held-out
-    points (from the data distribution but not used for training), ``stats = CopyStatistics(Y_train, Y_heldout)(Z)``
-    gives, for the samples ``Z``:
+    For a point, let d_1 ≤ d_2 be its distances to its two nearest training points. Calibrated on held-out points (from
+    the data distribution but not used for training), ``stats = CopyStatistics(Y_train, Y_heldout)(Z)`` gives, for the
+    samples ``Z``:
 
-    ``nn``         the median :math:`d_1` of the samples divided by that of the held-out points: about 1 for new draws
+    ``nn``         the median d_1 of the samples divided by that of the held-out points: about 1 for new draws
                    from the data distribution, below 1 when samples sit on training points;
-    ``close``      the fraction of samples whose :math:`d_1` is below the 5% quantile of the held-out :math:`d_1`: about
+    ``close``      the fraction of samples whose d_1 is below the 5% quantile of the held-out d_1: about
                    0.05 without copying, and sensitive to a copying minority that leaves the median unchanged;
-    ``memorised``  the fraction of samples with :math:`d_1 < d_2 / 3` (a common memorisation criterion);
+    ``memorised``  the fraction of samples with d_1 < d_2 / 3 (a common memorisation criterion);
     ``passes``     the copy rule used in the paper to select stopping steps: ``nn >= 0.95`` and ``close <= 0.10``.
 
     The held-out distances are computed once, so the object can score many checkpoints cheaply.

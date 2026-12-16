@@ -7,7 +7,7 @@ transport. It lifts the empirical distribution of the data and the current state
 reference noise distribution), to Gaussian measures in a reproducing kernel Hilbert space. An explicit transport between these
 measures induces a velocity field in the data space, which defines the flow.
 
-The updates are available in closed form and require only kernel evaluations and linear algebra. The kernel
+The updates are available in closed form and require only kernel evaluations and linear algebra (no optimisation/training is required!). The kernel
 representation can vary across the flow, so that different kernels and feature maps are combined within a single
 generative process.
 
@@ -113,9 +113,11 @@ a step costs $O((n + N) M)$ kernel evaluations and $O(M^3)$ linear algebra.
 
 ## Early stopping
 
-With fine bandwidths, the flow eventually reproduces the training points. By default `fit` holds out 10% of the data
-and stops at the last step that passes the copy rule of the paper, which compares the nearest-neighbour distances of
-generated and held-out samples to the training set.
+Run long enough, the flow reproduces its training points (i.e. LGT suffers from the usual memorisation problem typical of generative flows). Regularisation and early stopping prevent this. By default `fit` holds out 10% of the data
+and stops at the last step that passes the copy rule of the paper: samples must be no closer to the training points than
+held-out data are. Precisely, the median distance from a sample to its nearest training point must be at least 0.95
+times the same median for held-out points, and at most 10% of the samples may be nearer to a training point than 95% of
+held-out points are.
 
 ```python
 model = lgt.LGT(copy_rule=(0.95, 0.10)).fit(Y, heldout=Y_val)

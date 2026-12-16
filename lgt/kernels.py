@@ -1,25 +1,23 @@
 r"""Kernels, their Nystrom feature maps, and the interface for writing new ones.
 
-LGT represents a point :math:`x \in \mathbb R^d` by its feature :math:`\varphi(x) = k(x, \cdot)` in the RKHS of a
-kernel :math:`k`. In practice the feature is projected on the span of the features of :math:`M` landmarks
-:math:`\ell_1, \dots, \ell_M` drawn from the data (Nystrom features):
+LGT represents a point x ∈ ℝ^d by its feature φ(x) = k(x, ·) in the RKHS of a kernel k. In practice the feature is
+projected on the span of the features of M landmarks ℓ_1, …, ℓ_M drawn from the data (Nystrom features):
 
-.. math::  \psi(x) = W^\top k_L(x) \in \mathbb R^r, \qquad k_L(x) = \big(k(x, \ell_1), \dots, k(x, \ell_M)\big),
+    ψ(x) = Wᵀ k_L(x) ∈ ℝ^r,     k_L(x) = (k(x, ℓ_1), …, k(x, ℓ_M)),
 
-where :math:`W = U_r \Lambda_r^{-1/2}` comes from the eigendecomposition of the landmark Gram matrix
-:math:`K_{LL} = U \Lambda U^\top` (null directions dropped). Besides :math:`k_L`, LGT needs the *pull-back* of a
-feature-space displacement to a velocity in data space (forward matching, Section 3.2 of the paper),
+where W = U_r Λ_r^(-1/2) comes from the eigendecomposition of the landmark Gram matrix K_LL = U Λ Uᵀ (null directions
+dropped). Besides k_L, LGT needs the *pull-back* of a feature-space displacement to a velocity in data space (forward
+matching, Section 3.2 of the paper),
 
-.. math::  b(x) = G(x)^{-1} \sum_{l=1}^M \alpha_l(x)\, \nabla_x k(x, \ell_l),
+    b(x) = G(x)⁻¹ Σ_l α_l(x) ∇_x k(x, ℓ_l),
 
-where :math:`G(x) = \partial_x \partial_y k(x, y)|_{y=x}` is the metric that the kernel induces on :math:`\mathbb R^d`
-and the coefficients :math:`\alpha` come from the transport between the lifts.
+where G(x) = ∂_x ∂_y k(x, y) at y = x is the metric that the kernel induces on ℝ^d and the coefficients α come from the
+transport between the lifts.
 
-Two classes describe a kernel. A :class:`Kernel` is the kernel up to its bandwidth (the *representation*); its
-``features(L, sigma)`` method returns a :class:`FeatureMap`, the kernel at a given bandwidth against given landmarks,
-which is what a step of LGT uses. New kernels are written by subclassing both (see :class:`FeatureMap` for what to
-implement); :class:`GaussianKernel` and :class:`PatchKernel` are examples, and ``lgt.latent.EncoderKernel`` is one
-built on a neural encoder.
+Two classes describe a kernel. A `Kernel` is the kernel up to its bandwidth (the *representation*); its
+``features(L, sigma)`` method returns a `FeatureMap`, the kernel at a given bandwidth against given landmarks, which is
+what a step of LGT uses. New kernels are written by subclassing both (see `FeatureMap` for what to implement);
+`GaussianKernel` and `PatchKernel` are examples, and ``lgt.latent.EncoderKernel`` is one built on a neural encoder.
 """
 import numpy as np
 
@@ -36,19 +34,21 @@ class FeatureMap:
     ``block(X)``
         Kernel data for the rows of ``X`` (n x d).
     ``kx(block)``
-        The n x M matrix of kernel values :math:`k(x_i, \ell_l)`.
+        The n x M matrix of kernel values k(x_i, ℓ_l).
     ``pullback(X, A, block)``
-        The n x d velocities :math:`G(x_i)^{-1} \sum_l A_{il} \nabla_x k(x_i, \ell_l)`, for coefficients ``A``
+        The n x d velocities G(x_i)⁻¹ Σ_l A_il ∇_x k(x_i, ℓ_l), for coefficients ``A``
         (n x M). This is the only place where the kernel's gradient and metric enter.
     ``metric_norm2(V, X, block)``
-        The n squared lengths :math:`v_i^\top G(x_i)\, v_i` (the rate of decrease of the objective along ``V``).
+        The n squared lengths v_iᵀ G(x_i) v_i (the rate of decrease of the objective along ``V``).
 
-    and set two attributes: ``length``, the distance over which a displacement of a point moves its feature by about
-    one unit (about :math:`G^{-1/2}`; it caps the length of a step), and ``row_bytes``, the memory taken by one row of
-    ``block`` (used to process large clouds in chunks). Arrays may be NumPy or CuPy arrays.
+    and set two attributes: ``length``, the distance over which a displacement of a point moves its feature by about one
+    unit (about G^(-1/2); it caps the length of a step), and ``row_bytes``, the memory taken by one row of ``block``
+    (used to process large clouds in chunks). Arrays may be NumPy or CuPy arrays.
 
     A correct implementation satisfies, for any coefficients ``A`` and direction ``U``,
-    :math:`\langle G\, \mathrm{pullback}(X, A), U \rangle = \frac{d}{dt} \sum_l A_l\, k(x + tU, \ell_l)|_{t=0}`,
+
+        ⟨G pullback(X, A), U⟩ = d/dt Σ_l A_l k(x + tU, ℓ_l) at t = 0,
+
     which the test suite checks by finite differences for every kernel of the package.
     """
 
@@ -71,9 +71,9 @@ class FeatureMap:
 class Kernel:
     """A kernel up to its bandwidth: the representation on which LGT acts.
 
-    Subclasses implement ``features(L, sigma)``, returning a :class:`FeatureMap`, and may override ``scales(Y)``,
-    which gives the two ends of the default bandwidth schedule for data ``Y`` (by default the median distance between
-    points and the median distance from a point to its nearest neighbour).
+    Subclasses implement ``features(L, sigma)``, returning a `FeatureMap`, and may override ``scales(Y)``, which gives
+    the two ends of the default bandwidth schedule for data ``Y`` (by default the median distance between points and the
+    median distance from a point to its nearest neighbour).
     """
 
     def scales(self, Y):
@@ -87,11 +87,11 @@ class Kernel:
 
 
 class GaussianKernel(Kernel):
-    r"""Gaussian kernel on whole vectors, :math:`k(x, y) = \exp(-|x - y|^2 / 2\sigma^2)`.
+    r"""Gaussian kernel on whole vectors, k(x, y) = exp(-|x - y|² / 2σ²).
 
-    Its metric is :math:`G = \sigma^{-2} I` and :math:`\sigma^2 \nabla_x k(x, \ell) = k(x, \ell)(\ell - x)`, so the
-    LGT velocity is :math:`b(x) = \sum_l \alpha_l(x)\, k(x, \ell_l)\, (\ell_l - x)`: every step moves a point
-    towards (or away from) the landmarks that resemble it.
+    Its metric is G = σ⁻² I and σ² ∇_x k(x, ℓ) = k(x, ℓ)(ℓ - x), so the LGT velocity is
+    b(x) = Σ_l α_l(x) k(x, ℓ_l) (ℓ_l - x): every step moves a point towards (or away from) the landmarks that
+    resemble it.
     """
 
     def features(self, L, sigma):
@@ -125,9 +125,9 @@ class GaussianFeatures(FeatureMap):
 def patch_index(image_shape, size, stride):
     """Indices of the overlapping ``size x size`` patches of an image stored row-major as ``H x W x C``.
 
-    Patches start every ``stride`` pixels, and the last row and column of patches are placed flush with the border,
-    so every pixel is covered. Returns a ``(P, size * size * C)`` integer array: row ``p`` lists the coordinates of
-    patch ``p`` in the flattened image.
+    Patches start every ``stride`` pixels, and the last row and column of patches are placed flush with the border, so
+    every pixel is covered. Returns a ``(P, size * size * C)`` integer array: row ``p`` lists the coordinates of patch
+    ``p`` in the flattened image.
     """
     H, W, C = (tuple(image_shape) + (1,))[:3]
     if not (1 <= size <= min(H, W) and stride >= 1):
@@ -148,8 +148,8 @@ def patch_scales(Y, index, n=2000, seed=0):
     """Median distance between patches at the same position, and median distance from a patch to its nearest
     neighbour at the same position, over a subsample of ``n`` images.
 
-    Patches that are identically zero (blank background) are left out, so that the scales describe the strokes and
-    not the background. These are the two ends of the default bandwidth schedule of a :class:`PatchKernel`.
+    Patches that are identically zero (blank background) are left out, so that the scales describe the strokes and not
+    the background. These are the two ends of the default bandwidth schedule of a `PatchKernel`.
     """
     Y = np.asarray(Y, dtype=float)
     S = Y[np.random.default_rng(seed).choice(len(Y), min(n, len(Y)), replace=False)]
@@ -168,19 +168,18 @@ def patch_scales(Y, index, n=2000, seed=0):
 
 
 class PatchKernel(Kernel):
-    r"""Local patch kernel on images: :math:`k(x, y) = \frac1P \sum_{p=1}^P \exp(-|x_p - y_p|^2 / 2\sigma^2)`.
+    r"""Local patch kernel on images: k(x, y) = (1/P) Σ_p exp(-|x_p - y_p|² / 2σ²).
 
-    :math:`x_p` is the restriction of the image :math:`x` to the :math:`p`-th of :math:`P` overlapping
-    ``size x size`` patches (see :func:`patch_index`), always compared with the same position of the other image.
+    x_p is the restriction of the image x to the p-th of P overlapping ``size x size`` patches (see `patch_index`),
+    always compared with the same position of the other image.
 
     With the Gaussian kernel on whole images, one LGT step moves an image towards a mixture of whole training images,
-    and mixtures of different shapes look like ghosted superpositions. With the patch kernel, landmark :math:`\ell`
-    pulls pixel :math:`j` with weight :math:`\alpha_\ell(x)\, k(x_p, \ell_p)` summed over the patches :math:`p`
-    containing :math:`j`: a landmark moves a pixel only where it matches the image locally, so the step mixes
-    training images patch by patch.
+    and mixtures of different shapes look like ghosted superpositions. With the patch kernel, landmark ℓ pulls pixel j
+    with weight α_ℓ(x) k(x_p, ℓ_p) summed over the patches p containing j: a landmark moves a pixel only where it
+    matches the image locally, so the step mixes training images patch by patch.
 
-    The metric is constant and diagonal, :math:`G = (\sigma^{-2}/P)\, \mathrm{diag}(c_1, \dots, c_d)`, with
-    :math:`c_j` the number of patches that contain coordinate :math:`j`.
+    The metric is constant and diagonal, G = (σ⁻²/P) diag(c_1, …, c_d), with c_j the number of patches that contain
+    coordinate j.
 
     Parameters
     ----------
@@ -203,7 +202,7 @@ class PatchKernel(Kernel):
         return len(self.index)
 
     def scales(self, Y):
-        """The two ends of the default bandwidth schedule (see :func:`patch_scales`)."""
+        """The two ends of the default bandwidth schedule (see `patch_scales`)."""
         return patch_scales(Y, self.index)
 
     def features(self, L, sigma):
@@ -214,7 +213,7 @@ class PatchKernel(Kernel):
 
 
 class PatchFeatures(FeatureMap):
-    """A :class:`PatchKernel` at bandwidth ``sigma`` against the landmark images ``L``."""
+    """A `PatchKernel` at bandwidth ``sigma`` against the landmark images ``L``."""
 
     def __init__(self, kernel, L, sigma):
         xp = array_module(L)
@@ -256,10 +255,10 @@ class PatchFeatures(FeatureMap):
 
 
 def nystrom_weights(features, L, chunk_rows, rel_tol=1e-9):
-    r"""The Nystrom matrix :math:`W = U_r \Lambda_r^{-1/2}` of the landmarks ``L`` (``M x r``).
+    r"""The Nystrom matrix W = U_r Λ_r^(-1/2) of the landmarks ``L`` (``M x r``).
 
-    Eigenvalues below ``rel_tol`` times the largest are dropped, which keeps :math:`W` bounded when landmarks are
-    nearly duplicated (the rank ``r`` may then be smaller than ``M``).
+    Eigenvalues below ``rel_tol`` times the largest are dropped, which keeps W bounded when landmarks are nearly
+    duplicated (the rank ``r`` may then be smaller than ``M``).
     """
     xp = array_module(L)
     K = xp.concatenate([features.kx(features.block(L[i:i + chunk_rows])) for i in range(0, len(L), chunk_rows)])

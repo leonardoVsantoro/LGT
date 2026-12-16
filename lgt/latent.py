@@ -11,10 +11,10 @@ representation of the data, LGT generates new codes, and the decoder turns them 
     model = lgt.LGT().fit(ae.encode(X))                               # LGT on the codes
     samples = ae.decode(model.sample(1000))                           # new images
 
-The autoencoder is trained for reconstruction only; all of the generative modelling is done by LGT. Images use a
-small convolutional network, any other data a fully connected one.
+The autoencoder is trained for reconstruction only; all of the generative modelling is done by LGT. Images use a small
+convolutional network, any other data a fully connected one.
 
-The encoder can also define the kernel while the particles stay in data space (:class:`EncoderKernel`,
+The encoder can also define the kernel while the particles stay in data space (`EncoderKernel`,
 experimental), for instance at the coarse stages of a schedule that ends with patch kernels::
 
     enc = lgt.latent.EncoderKernel(ae)
@@ -126,12 +126,12 @@ class Autoencoder(nn.Module):
 
 def train_autoencoder(X, latent_dim=16, image_shape=None, width=32, val_fraction=0.1, max_epochs=300, patience=15,
                       batch_size=128, lr=1e-3, code_noise=0.05, seed=0, device=None, verbose=False):
-    """Train an :class:`Autoencoder` on the rows of ``X`` by reconstruction, with early stopping.
+    """Train an `Autoencoder` on the rows of ``X`` by reconstruction, with early stopping.
 
-    A random ``val_fraction`` of the rows is held out, and training stops when the validation loss has not improved
-    for ``patience`` epochs; the weights of the best epoch are returned. During training a little Gaussian noise is
-    added to the codes (``code_noise`` times each coordinate's spread), which keeps the decoder smooth between the
-    codes of training points, where LGT will place new codes.
+    A random ``val_fraction`` of the rows is held out, and training stops when the validation loss has not improved for
+    ``patience`` epochs; the weights of the best epoch are returned. During training a little Gaussian noise is added to
+    the codes (``code_noise`` times each coordinate's spread), which keeps the decoder smooth between the codes of
+    training points, where LGT will place new codes.
 
     Data with all values in [0, 1] are treated as bounded (sigmoid output, binary cross-entropy), other data are
     standardised and fitted by squared error. ``device`` defaults to ``"cuda"`` when PyTorch sees a GPU.
@@ -209,32 +209,31 @@ class EncoderKernel(Kernel):
     r"""A learned kernel (experimental): a Gaussian kernel on the codes of an encoder, plus a small Gaussian kernel in
     data space,
 
-    .. math::  k(x, y) = \exp\big(-|\psi(x) - \psi(y)|^2 / 2\sigma^2\big)
-               + \lambda \exp\big(-|x - y|^2 / 2\sigma_0^2\big).
+        k(x, y) = exp(-|ψ(x) - ψ(y)|² / 2σ²) + λ exp(-|x - y|² / 2σ_0²).
 
-    Unlike the latent route (fitting LGT on the codes and decoding), the particles move in data space; the encoder
-    :math:`\psi` only decides which points count as similar. The data-space term keeps the kernel characteristic, lets
-    LGT move the directions that the encoder ignores, and makes the metric invertible:
+    Unlike the latent route (fitting LGT on the codes and decoding), the particles move in data space; the encoder ψ
+    only decides which points count as similar. The data-space term keeps the kernel characteristic, lets LGT move the
+    directions that the encoder ignores, and makes the metric invertible:
 
-    .. math::  G(x) = J(x)^\top J(x) / \sigma^2 + (\lambda / \sigma_0^2)\, I, \qquad J = D\psi,
+        G(x) = J(x)ᵀ J(x) / σ² + (λ / σ_0²) I,     J = Dψ,
 
-    so the velocity needs the Jacobian of the encoder at every particle. The linear solve is reduced to the dimension
-    :math:`p` of the codes with the Woodbury identity. This kernel is not part of the experiments of the paper.
+    so the velocity needs the Jacobian of the encoder at every particle. The linear solve is reduced to the dimension p
+    of the codes with the Woodbury identity. This kernel is not part of the experiments of the paper.
 
     Parameters
     ----------
-    encoder : :class:`Autoencoder` or torch module
-        An :class:`Autoencoder` (its encoder is used), or any module mapping a batch of rows (n x d tensor) to codes
+    encoder : `Autoencoder` or torch module
+        An `Autoencoder` (its encoder is used), or any module mapping a batch of rows (n x d tensor) to codes
         (n x p tensor), row by row (e.g. in eval mode).
     data_weight : float, default 0.1
-        The weight :math:`\lambda` of the data-space term.
+        The weight λ of the data-space term.
     data_bandwidth : float, default 1.0
-        Its bandwidth :math:`\sigma_0`, as a multiple of the median distance between the landmarks in data space.
+        Its bandwidth σ_0, as a multiple of the median distance between the landmarks in data space.
     batch_size : int, default 1000
         Rows per call of the encoder.
 
-    The stage bandwidth :math:`\sigma` applies to the codes; set from the data, it runs from the median distance
-    between codes to ``final_bandwidth`` times their median nearest-neighbour distance.
+    The stage bandwidth σ applies to the codes; set from the data, it runs from the median distance between codes to
+    ``final_bandwidth`` times their median nearest-neighbour distance.
     """
 
     def __init__(self, encoder, data_weight=0.1, data_bandwidth=1.0, batch_size=1000):
@@ -278,7 +277,7 @@ class EncoderKernel(Kernel):
 
 
 class EncoderFeatures(FeatureMap):
-    """An :class:`EncoderKernel` at bandwidth ``sigma`` (on the codes) against the landmarks ``L``."""
+    """An `EncoderKernel` at bandwidth ``sigma`` (on the codes) against the landmarks ``L``."""
 
     def __init__(self, kernel, L, sigma):
         xp = array_module(L)

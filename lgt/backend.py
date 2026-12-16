@@ -1,8 +1,8 @@
 """Array back end: NumPy on the CPU, CuPy on an NVIDIA GPU.
 
-All of LGT is written against the NumPy API, so the same code runs on either device. The device is chosen once, when
-a model is created (``LGT(device="cuda")``); inputs and outputs of the public functions are NumPy arrays unless the
-caller passes CuPy arrays.
+All of LGT is written against the NumPy API, so the same code runs on either device. The device is chosen once, when a
+model is created (``LGT(device="cuda")``); inputs and outputs of the public functions are NumPy arrays unless the caller
+passes CuPy arrays.
 """
 import time
 

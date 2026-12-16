@@ -80,9 +80,10 @@ first bandwidths large enough.
 
 ### Early stopping
 
-With a characteristic kernel, a flow run long enough at fine bandwidths reproduces its training points. Besides the
-explicit regularisation (the last bandwidth `final_bandwidth`, the number of landmarks `n_landmarks`, the `ridge`, the
-representation), the stopping step is chosen on held-out data with the *copy rule* of the paper.
+Run long enough, the flow reproduces its training points, as other generative models fitted to an empirical distribution
+do, flow matching among them. Besides the explicit regularisation (the representation, the last bandwidth
+`final_bandwidth`, the number of landmarks `n_landmarks`, the `ridge`), the stopping step is chosen on held-out data
+with the *copy rule* of the paper.
 
 The probe, `n_probe` draws from the source, is pushed through every step as it is fitted and compared with the
 held-out data (`heldout`, or a fraction `holdout` of the data). A step passes the rule when
