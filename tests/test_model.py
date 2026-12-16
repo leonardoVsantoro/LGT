@@ -182,3 +182,10 @@ def test_gpu_matches_cpu():
     a = lgt.LGT(n_stages=2, steps_per_stage=3, n_landmarks=60).fit(Y)
     b = lgt.LGT(n_stages=2, steps_per_stage=3, n_landmarks=60, device="cuda").fit(Y)
     assert np.allclose(a.X_, b.X_, atol=1e-8)
+
+
+def test_line_search_does_not_oscillate():
+    """At a coarse bandwidth, eight blobs look like a circle; the flow converges to it instead of bouncing across it."""
+    model = lgt.LGT(stages=[lgt.Stage(bandwidth=2.8, steps=10)], early_stopping=False).fit(ring(2000, seed=0))
+    F = [h["objective"] for h in model.history_]
+    assert F[-1] < 0.25 * F[3]                  # with the Armijo constant 1e-4, F stalls from the fourth step on

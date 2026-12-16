@@ -82,8 +82,7 @@ python examples/qmnist.py --device cuda --schedule latent             # autoenco
 
 The figure shows the first 64 samples, uncurated, of seed 0 of the paper's runs on 20,000 images of the ten digits:
 in pixel space with the coarse-to-fine patch kernel (a Gaussian kernel on whole images, then 14 x 14, 10 x 10 and
-7 x 7 patches), and on the codes of an autoencoder with a Gaussian kernel. The script implements the same two
-approaches; its autoencoder and its stopping rule differ from the paper's.
+7 x 7 patches), and on the codes of an autoencoder with a Gaussian kernel.
 
 <p align="center"><img src="figures/qmnist.png" width="900" alt="Uncurated LGT samples of QMNIST digits"></p>
 

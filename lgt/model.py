@@ -31,8 +31,9 @@ from .utils import CopyStatistics, geometric
 
 #: Absolute ridge added to both lifted covariances, for numerical safety (features have norm at most one).
 JITTER = 1e-6
-#: Armijo constant and largest step length of the line search.
-ARMIJO, MAX_STEP = 1e-4, 8.0
+#: Armijo constant and largest step length of the line search. With the constant 1/2, a step never goes past the minimum
+#: of a quadratic objective, so that the flow does not oscillate around a stage's solution (the paper used 1e-4).
+ARMIJO, MAX_STEP = 0.5, 8.0
 #: Memory budget (bytes) for one chunk of kernel evaluations, and for caching them between the two passes of a step
 #: (CPU defaults; on a GPU the budgets are fractions of the free device memory, see LGT._memory_budgets).
 CHUNK_BYTES, CACHE_BYTES = 2 ** 29, 2 ** 31
