@@ -1,5 +1,7 @@
 # Lifted Gaussian Transport
 
+<p align="center"><img src="figures/digits.gif" width="200" alt="LGT turning noise into handwritten digits, one at a time"></p>
+
 *Generative flows from kernel embeddings and Gaussian optimal transport.*
 
 Lifted Gaussian Transport (LGT) is a framework for generative modelling based on kernel embeddings and Gaussian optimal
